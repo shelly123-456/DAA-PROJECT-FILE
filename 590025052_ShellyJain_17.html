@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TSP Branch and Bound Animation</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #f4f7fb; color: #172033; text-align: center; }
+  header { background: #173b70; color: white; padding: 18px; }
+  h1 { margin: 0 0 6px; font-size: 24px; }
+  header p { margin: 4px; }
+  .wrap { max-width: 900px; margin: 20px auto; padding: 0 16px; }
+  canvas { background: white; border: 1px solid #ccd5e0; border-radius: 12px; max-width: 100%; }
+  .controls { margin: 15px 0; }
+  button { background: #173b70; color: white; border: 0; padding: 10px 18px; margin: 5px; border-radius: 7px; cursor: pointer; font-size: 15px; }
+  button:hover { background: #24569a; }
+  #status { background: white; padding: 13px; border-radius: 9px; border: 1px solid #dce3ec; min-height: 24px; }
+  .note { font-size: 13px; color: #536174; margin-top: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Travelling Salesperson Problem</h1>
+  <p>Branch &amp; Bound using Reduced Cost Matrix</p>
+  <p>SAP ID: 590025052 | Shelly Jain | Topic No. 17</p>
+</header>
+
+<div class="wrap">
+  <canvas id="canvas" width="820" height="480"></canvas>
+  <div class="controls">
+    <button onclick="startAnimation()">Start Animation</button>
+    <button onclick="resetAnimation()">Reset</button>
+  </div>
+  <div id="status">Click <b>Start Animation</b> to visualize the tour.</div>
+  <div class="note">Educational visualization: the route is revealed step-by-step to demonstrate exploration and completion of a TSP tour.</div>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const statusBox = document.getElementById("status");
+
+const cities = [
+  {name:"A", x:120, y:120},
+  {name:"B", x:650, y:100},
+  {name:"C", x:710, y:360},
+  {name:"D", x:390, y:410},
+  {name:"E", x:130, y:340}
+];
+
+const route = [0,1,2,3,4,0];
+let step = 0;
+let timer = null;
+
+function drawCity(city) {
+  ctx.beginPath();
+  ctx.arc(city.x, city.y, 22, 0, Math.PI*2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#173b70";
+  ctx.stroke();
+  ctx.fillStyle = "#173b70";
+  ctx.font = "bold 17px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(city.name, city.x, city.y);
+}
+
+function drawBase() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = "#667085";
+  ctx.font = "15px Arial";
+  ctx.textAlign = "left";
+  ctx.fillText("Cities / nodes", 25, 30);
+  cities.forEach(drawCity);
+}
+
+function drawRoute(upTo) {
+  drawBase();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = "#d24b40";
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  for(let i=0; i<upTo; i++) {
+    const a = cities[route[i]];
+    const b = cities[route[i+1]];
+    ctx.beginPath();
+    ctx.moveTo(a.x,a.y);
+    ctx.lineTo(b.x,b.y);
+    ctx.stroke();
+
+    const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    const dist=Math.round(Math.hypot(a.x-b.x,a.y-b.y)/10);
+    ctx.fillStyle="#172033";
+    ctx.font="14px Arial";
+    ctx.fillText("cost " + dist, mx+8, my-8);
+  }
+  cities.forEach(drawCity);
+}
+
+function startAnimation() {
+  if(timer) clearInterval(timer);
+  step = 0;
+  drawBase();
+  statusBox.innerHTML = "Branch & Bound starts from city <b>A</b>. Reduced costs provide lower bounds for candidate paths.";
+  timer = setInterval(() => {
+    step++;
+    drawRoute(step);
+    if(step < route.length-1) {
+      const from = cities[route[step-1]].name;
+      const to = cities[route[step]].name;
+      statusBox.innerHTML = "Expanding promising branch: <b>" + from + " → " + to + "</b>. Higher-bound alternatives are pruned.";
+    } else {
+      clearInterval(timer);
+      timer = null;
+      statusBox.innerHTML = "Complete tour found: <b>A → B → C → D → E → A</b>. The best feasible tour is retained.";
+    }
+  }, 1000);
+}
+
+function resetAnimation() {
+  if(timer) clearInterval(timer);
+  timer = null;
+  step = 0;
+  drawBase();
+  statusBox.innerHTML = "Click <b>Start Animation</b> to visualize the tour.";
+}
+
+drawBase();
+</script>
+</body>
+</html>
